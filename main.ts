@@ -1,23 +1,30 @@
-// One Pound, One Perfect Banana Cake.
-// Writes one complete classic banana cake recipe (<=1000 chars) built on
-// one pound (454g) each of self-raising flour, soft butter, caster sugar,
-// eggs and very ripe bananas, with mixing and baking steps, times and
-// temperatures, two variation ideas and three fail-proof tips covering a
-// moist crumb, an even rise and a banana flavour that comes through.
-//
-// Run: node main.ts  (writes /output/entry.txt; override with
-// MAKEFUN_OUTPUT_DIR for a local run)
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const OUT = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+// One-Pound Banana Cake — 1 lb (454 g) each of flour, butter, sugar,
+// eggs and very ripe bananas, with times, temperatures, two variations
+// and three fail-proof tips. The five 1 lb ingredients are the backbone;
+// baking powder, vanilla and salt are the small pantry staples that make
+// a classic pound cake rise and taste like itself.
+const ENTRY = `One-Pound Banana Cake
 
-const ENTRY =
-  'One-Pound Banana Cake. 1 lb (454g) self-raising flour, 1 lb (454g) soft butter, 1 lb (454g) caster sugar, 1 lb (454g) eggs (about 9, beaten), 1 lb (454g) very ripe bananas, mashed. Heat oven to 180C/350F. Grease a 9x5in loaf tin. Cream butter and sugar 4 min until pale. Beat in eggs a little at a time, then fold in flour and bananas. Bake 55-65 min until a skewer comes out clean; cool 10 min in the tin. Golden, buttery crumb, warm banana smell in every slice. Variations: fold in 100g dark chocolate chips; or swap half the sugar for brown sugar and add 1 tsp cinnamon. Tips: (1) Moist crumb: use black-spotted bananas and never overmix once the flour goes in. (2) Even rise: bring butter and eggs to room temperature first. (3) Banana flavour: mash the ripest bananas and let the batter rest 10 min before baking.';
+1 lb (454 g) each: plain flour, soft butter, caster sugar, eggs (about 8), very ripe black-speckled bananas (about 4). Plus 2 tsp baking powder, 1 tsp vanilla, pinch of salt.
+Heat oven to 180°C (350°F); grease and line a 23 cm round tin. Cream butter and sugar 3 min until pale. Beat in eggs one at a time, then vanilla. Mash bananas and fold in. Sift in flour, baking powder and salt; fold gently until just mixed. Bake 55-60 min until a skewer comes out clean. Cool 10 min in the tin, then on a rack.
+Variations: (1) Chocolate walnut — fold in 100 g dark choc chips and 75 g chopped walnuts. (2) Spiced crumble — top with brown sugar, cinnamon and oats before baking.
+Tips: (1) Moist crumb — use bananas black-speckled, never yellow; their sugars keep the crumb damp. (2) Even rise — stop folding the moment the flour disappears; overmixing makes tunnels. (3) Banana flavour — mash half the bananas smooth, leave half chunky, so banana hits in every bite.`;
 
-if ([...ENTRY].length > 1000) throw new Error('entry over 1000 characters');
-if (!ENTRY.trim()) throw new Error('entry is empty');
+// Gate: /output/entry.txt must be UTF-8 text of 1 to 1000 characters.
+const MAX_CHARS = 1000;
+if (!ENTRY.trim()) throw new Error("entry is empty");
+if (ENTRY.length > MAX_CHARS) {
+  throw new Error(`entry is ${ENTRY.length} chars, over the ${MAX_CHARS} cap`);
+}
 
-mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, 'entry.txt'), ENTRY, 'utf8');
-console.log(ENTRY);
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, ENTRY, "utf8");
+// Read back what we wrote: the graded artifact must be exactly this text.
+const roundTrip = readFileSync(outPath, "utf8");
+if (roundTrip !== ENTRY) throw new Error("round-trip mismatch in entry.txt");
+console.log(`wrote entry.txt (${ENTRY.length} chars)`);
